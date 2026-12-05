@@ -1,0 +1,26 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="44" height="24" viewBox="0 0 44 24">
+  <defs>
+    <linearGradient id="rail" x2="0" y2="1">
+      <stop stop-color="#515b61"/><stop offset=".15" stop-color="#879096"/>
+      <stop offset=".42" stop-color="#788288"/><stop offset=".86" stop-color="#606a70"/>
+      <stop offset="1" stop-color="#434d53"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2=".28" y2="1">
+      <stop stop-color="#c7cccd"/><stop offset=".26" stop-color="#b0b8bb"/>
+      <stop offset=".57" stop-color="#929ca1"/><stop offset=".84" stop-color="#79848a"/>
+      <stop offset="1" stop-color="#515c63"/>
+    </linearGradient>
+    <g id="tread">
+      <path d="M-8 .6Q-6 -1.7 -.8 -1.9Q5.4 -2.1 8 -.3Q6.3 1.8 1 2Q-5 2.2 -8 .6Z" fill="#414b52" transform="translate(.35 .8)"/>
+      <path d="M-8 .4Q-6 -1.7 -.8 -1.9Q5.4 -2.1 8 -.3Q6.3 1.5 1 1.7Q-5 2 -8 .4Z" fill="url(#ridge)"/>
+      <path d="M-6.3 -.25Q-1.8 -2 3.2 -1.25" fill="none" stroke="#d9dede" stroke-opacity=".7" stroke-width=".55" stroke-linecap="round"/>
+    </g>
+    <pattern id="plate" width="44" height="12" patternUnits="userSpaceOnUse">
+      <rect width="44" height="12" fill="url(#rail)"/>
+      <path d="M0 1.4H44M0 6.5H13M21 6.5H44M5 9.7H37" fill="none" stroke="#d3d9db" stroke-opacity=".13" stroke-width=".55"/>
+      <use href="#tread" transform="translate(11 5.7) rotate(-32)"/>
+      <use href="#tread" transform="translate(33 5.7) rotate(32)"/>
+    </pattern>
+  </defs>
+  <rect width="44" height="24" fill="url(#plate)"/>
+</svg>
