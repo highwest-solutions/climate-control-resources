@@ -4,28 +4,33 @@ const panel = drawer.querySelector('.menu-panel');
 const back = drawer.querySelector('.menu-back');
 const mobile = matchMedia('(max-width: 900px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let closing = false;
+let slide;
 
 toggle.addEventListener('click', () => {
   if (drawer.open) return;
   drawer.showModal();
   toggle.setAttribute('aria-expanded', 'true');
-  back.focus();
+  back.focus({preventScroll:true});
+  if (!reducedMotion.matches) {
+    slide = panel.animate(
+      [{transform:'translate3d(100%,0,0)'}, {transform:'translate3d(0,0,0)'}],
+      {duration:260, easing:'cubic-bezier(.25,.7,.25,1)', fill:'both'}
+    );
+  }
+  drawer.classList.add('menu-visible');
 });
 
-async function closeMenu() {
-  if (!drawer.open || closing) return;
-  closing = true;
-  if (mobile.matches && !reducedMotion.matches) {
-    const exit = panel.animate([{transform:'translateX(0)'}, {transform:'translateX(100%)'}],
-      {duration:180, easing:'ease-in', fill:'forwards'});
-    await exit.finished;
+function closeMenu() {
+  if (!drawer.open) return;
+  drawer.classList.remove('menu-visible');
+  if (!slide || !mobile.matches || reducedMotion.matches) {
     drawer.close();
-    exit.cancel();
-  } else {
-    drawer.close();
+    return;
   }
-  closing = false;
+  if (slide.playbackRate < 0) return;
+  // Reverse the entrance from its current frame, including during a quick tap.
+  slide.reverse();
+  slide.onfinish = () => drawer.close();
 }
 
 back.addEventListener('click', closeMenu);
@@ -37,6 +42,9 @@ drawer.addEventListener('click', event => {
   if (event.target === drawer || event.target.closest('a')) closeMenu();
 });
 drawer.addEventListener('close', () => {
+  slide?.cancel();
+  slide = undefined;
+  drawer.classList.remove('menu-visible');
   toggle.setAttribute('aria-expanded', 'false');
   if (mobile.matches) toggle.focus({preventScroll:true});
 });
