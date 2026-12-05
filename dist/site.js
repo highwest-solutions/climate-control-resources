@@ -1,31 +1,46 @@
-const header = document.querySelector('header');
-const nav = header.querySelector('nav');
-const toggle = header.querySelector('.menu-toggle');
-const drawer = header.querySelector('dialog');
+const toggle = document.querySelector('.menu-toggle');
+const drawer = document.querySelector('#mobile-menu');
+const panel = drawer.querySelector('.menu-panel');
 const back = drawer.querySelector('.menu-back');
-const mobile = matchMedia('(max-width: 700px)');
+const mobile = matchMedia('(max-width: 900px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-header.classList.add('has-drawer');
+let closing = false;
 
 toggle.addEventListener('click', () => {
-  drawer.append(nav);
+  if (drawer.open) return;
   drawer.showModal();
   toggle.setAttribute('aria-expanded', 'true');
   back.focus();
 });
-function closeMenu() {
-  if (drawer.open) drawer.close();
+
+async function closeMenu() {
+  if (!drawer.open || closing) return;
+  closing = true;
+  if (mobile.matches && !reducedMotion.matches) {
+    const exit = panel.animate([{transform:'translateX(0)'}, {transform:'translateX(100%)'}],
+      {duration:180, easing:'ease-in', fill:'forwards'});
+    await exit.finished;
+    drawer.close();
+    exit.cancel();
+  } else {
+    drawer.close();
+  }
+  closing = false;
 }
-drawer.addEventListener('close', () => {
-  header.insertBefore(nav, toggle);
-  toggle.setAttribute('aria-expanded', 'false');
-  if (mobile.matches) toggle.focus({preventScroll: true});
-});
+
 back.addEventListener('click', closeMenu);
-drawer.addEventListener('click', event => {
-  if (event.target.closest('a') || event.clientX < drawer.getBoundingClientRect().left) closeMenu();
+drawer.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeMenu();
 });
-mobile.addEventListener('change', closeMenu);
+drawer.addEventListener('click', event => {
+  if (event.target === drawer || event.target.closest('a')) closeMenu();
+});
+drawer.addEventListener('close', () => {
+  toggle.setAttribute('aria-expanded', 'false');
+  if (mobile.matches) toggle.focus({preventScroll:true});
+});
+mobile.addEventListener('change', () => { if (!mobile.matches) closeMenu(); });
 
 // Draw the existing flame paths directly. Some browsers cache animated SVG patterns as still images.
 const flames = document.querySelector('.hero-flames');
